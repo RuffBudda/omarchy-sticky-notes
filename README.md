@@ -8,10 +8,13 @@
 [![Last commit](https://img.shields.io/github/last-commit/RuffBudda/omarchy-sticky-notes.svg)](https://github.com/RuffBudda/omarchy-sticky-notes/commits/main)
 
 A sticky notes plugin for the [Omarchy](https://omarchy.org/) shell. A bar icon
-opens a panel of yellow sticky notes laid out as a bento board. Notes live only
-in the panel, never on the desktop.
+opens a panel of sticky notes laid out as a bento board. Each note comes in one
+of six Post-it Poptimistic colors: Acid Lime (the default), Pink, Aqua Splash,
+Orange, Guava, or Neon Green. Notes live only in the panel, never on the desktop.
 
 ![Sticky notes panel open from the Omarchy bar](preview.png)
+
+![Sticky notes in all six colors](preview-colors.png)
 
 ## Features
 
@@ -22,8 +25,10 @@ in the panel, never on the desktop.
   board outside *View all*) before it gets very tall. The board scrolls only if
   all your notes outgrow the panel.
 - **Type right away**: a new note gets the cursor as soon as it is created.
-- **Hover a note** for three buttons:
+- **Hover a note** for four buttons:
   - **Pin**: pinned notes stay at the top.
+  - **Color**: the circle shows the note's color; click it to pick Acid Lime,
+    Pink, Aqua Splash, Orange, Guava, or Neon Green from the pop-up palette.
   - **Resize**: switches the note between narrow and wide. Height always follows
     the text.
   - **Delete**: the trash icon turns red; click again within 3 seconds to delete.
@@ -31,7 +36,8 @@ in the panel, never on the desktop.
 - **View all**: the panel shows 6 notes; *View all* widens it to every note.
 - **Keys in the panel**: `Ctrl+N` new note, `Esc` close.
 - **Saved automatically** to `~/.local/share/omarchy-sticky-notes/notes.json`, and kept
-  in sync across monitors. Only your account can read them: the folder is `0700` and
+  in sync across monitors. Notes saved by older versions (all yellow) load as
+  Acid Lime. Only your account can read them: the folder is `0700` and
   the file `0600`, whatever your umask (files left readable by older versions are
   tightened when the plugin loads). If the folder or `notes.json` belongs to another
   account, or `notes.json` is a symlink, the plugin doesn't read or write notes there
