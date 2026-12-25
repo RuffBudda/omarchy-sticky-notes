@@ -7,6 +7,7 @@
 // notes through ~/.local/share/omarchy-sticky-notes/notes.json and reload when
 // another copy writes it.
 import QtQuick
+import QtQuick.Controls
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
@@ -20,6 +21,7 @@ BarWidget {
 
   property bool popupOpen: false
   property bool showAll: false          // "View all" expanded panel
+  property Item colorPopupOwner: null   // card whose color picker is open
   readonly property int compactLimit: 6
   readonly property int boardCols: showAll ? 6 : 4
   readonly property var board: computeBoard(store.rev, fitRev, boardCols, showAll)
@@ -116,16 +118,14 @@ BarWidget {
   QtObject {
     id: store
 
-    // The common sticky-note colors (Post-it / Windows Sticky Notes).
+    // The Post-it Poptimistic collection colors.
     readonly property var palette: [
-      { key: "yellow",   name: "Yellow",   color: "#fff176" },
-      { key: "pink",     name: "Pink",     color: "#ffa6c9" },
-      { key: "blue",     name: "Blue",     color: "#a5d8ff" },
-      { key: "green",    name: "Green",    color: "#b9f2a8" },
-      { key: "orange",   name: "Orange",   color: "#ffc285" },
-      { key: "purple",   name: "Purple",   color: "#d8bfff" },
-      { key: "gray",     name: "Gray",     color: "#e4e4e4" },
-      { key: "charcoal", name: "Charcoal", color: "#3b3b3b" }
+      { key: "lime",   name: "Acid Lime",   color: "#e7ed43" },
+      { key: "pink",   name: "Pink",        color: "#f86398" },
+      { key: "aqua",   name: "Aqua Splash", color: "#58d3d6" },
+      { key: "orange", name: "Orange",      color: "#fe8e45" },
+      { key: "guava",  name: "Guava",       color: "#f8838a" },
+      { key: "neon",   name: "Neon Green",  color: "#7dff5c" }
     ]
     readonly property var notes: notesModel
     readonly property string dataDir: Quickshell.env("HOME") + "/.local/share/omarchy-sticky-notes"
@@ -136,11 +136,10 @@ BarWidget {
     property bool storageReady: false
     property string storageError: ""
     property string lastAddedId: ""
-    property string lastColor: "yellow"
+    property string lastColor: "lime"
     property string lastWritten: ""
     property int rev: 0          // bumps on every change; drives the bento layout
 
-    readonly property string paper: "#fff176"   // every note is classic yellow
     // Resize picks a note's starting width: narrow (1 column) or wide (2).
     // Height always fits the text, and a long note widens further on its own.
     // Older "t"/"l" sizes still load, as narrow and wide.
@@ -165,11 +164,25 @@ BarWidget {
       save()
     }
 
+    // Older notes were all yellow; they become Acid Lime, the only yellow-ish
+    // color left. Anything unknown falls back to the first color.
+    function normalizeColor(key) {
+      key = String(key || "")
+      if (key === "yellow") return "lime"
+      for (var i = 0; i < palette.length; i++) if (palette[i].key === key) return key
+      return palette[0].key
+    }
     function colorFor(key) {
-      for (var i = 0; i < palette.length; i++) if (palette[i].key === key) return palette[i].color
+      var k = normalizeColor(key)
+      for (var i = 0; i < palette.length; i++) if (palette[i].key === k) return palette[i].color
       return palette[0].color
     }
-    function isDark(key) { return key === "charcoal" }
+    function setColor(id, key) {
+      var i = indexOf(id)
+      if (i < 0) return
+      notesModel.setProperty(i, "colorKey", normalizeColor(key))
+      save()
+    }
     function indexOf(id) {
       for (var i = 0; i < notesModel.count; i++) if (notesModel.get(i).noteId === id) return i
       return -1
@@ -178,7 +191,7 @@ BarWidget {
       if (storageError !== "") return ""   // could never be saved
       var id = String(Date.now()) + Math.floor(Math.random() * 1000)
       lastAddedId = id   // set first: the new card checks it as it is created, then takes the cursor
-      notesModel.insert(pinnedCount(), { noteId: id, colorKey: "yellow", text: "", updated: Date.now(), pinned: false, size: "w" })   // new notes start wide
+      notesModel.insert(pinnedCount(), { noteId: id, colorKey: "lime", text: "", updated: Date.now(), pinned: false, size: "w" })   // new notes start wide
       rev++
       save()
       return id
@@ -246,17 +259,22 @@ BarWidget {
         return
       }
       lastWritten = raw
-      if (data.lastColor) lastColor = String(data.lastColor)
+      if (data.lastColor) lastColor = normalizeColor(data.lastColor)
       notesModel.clear()
-      for (var i = 0; i < list.length; i++)
+      var migrated = false
+      for (var i = 0; i < list.length; i++) {
+        var c = normalizeColor(list[i].color || "lime")
+        if (String(list[i].color || "") !== c) migrated = true
         notesModel.append({
-          noteId: String(list[i].id), colorKey: String(list[i].color || "yellow"),
+          noteId: String(list[i].id), colorKey: c,
           text: String(list[i].text || ""), updated: Number(list[i].updated) || 0,
           pinned: list[i].pinned === true,
           size: ["s", "w", "t", "l"].indexOf(list[i].size) >= 0 ? list[i].size : ""
         })
+      }
       loaded = true
       rev++
+      if (migrated) save()
     }
   }
 
@@ -359,7 +377,7 @@ BarWidget {
       Shortcut {
         sequence: "Escape"
         context: Qt.WindowShortcut
-        enabled: root.popupOpen
+        enabled: root.popupOpen && !root.colorPopupOwner
         onActivated: root.close()
       }
 
@@ -574,7 +592,7 @@ BarWidget {
     readonly property bool dark: false
     readonly property color ink: dark ? "#f2f2f2" : "#262626"
     readonly property color inkSoft: Qt.rgba(ink.r, ink.g, ink.b, 0.5)
-    readonly property color paper: store.paper
+    readonly property color paper: store.colorFor(colorKey)
     property bool settled: false
     Behavior on x { enabled: card.settled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     Behavior on y { enabled: card.settled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
@@ -582,6 +600,11 @@ BarWidget {
     Behavior on height { enabled: card.settled; NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
     readonly property bool hot: cardHover.hovered || body.activeFocus
     readonly property int fold: Style.space(18)
+    onVisibleChanged: if (!visible) colorPopup.close()
+    Connections {
+      target: root
+      function onPopupOpenChanged() { if (!root.popupOpen) colorPopup.close() }
+    }
 
     // Width: start at the picked width and widen (up to 4 columns) while the
     // text would make the card taller than maxCardH. Measured with hidden copies
@@ -673,7 +696,7 @@ BarWidget {
       id: tools
       anchors { top: parent.top; right: parent.right; topMargin: Style.space(6); rightMargin: Style.space(6) }
       spacing: Style.space(2)
-      opacity: card.hot || card.confirmDelete ? 1 : 0
+      opacity: card.hot || card.confirmDelete || colorPopup.opened ? 1 : 0
       Behavior on opacity { NumberAnimation { duration: 120 } }
 
       CardButton {
@@ -681,6 +704,30 @@ BarWidget {
         ink: card.ink
         active: card.pinned
         onClicked: store.togglePin(card.noteId)
+      }
+      Rectangle {
+        id: colorBtn
+        width: Style.space(24)
+        height: width
+        radius: Style.space(6)
+        color: colorMouse.containsMouse || colorPopup.opened
+          ? Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.14) : "transparent"
+        Rectangle {
+          anchors.centerIn: parent
+          width: Style.space(13)
+          height: width
+          radius: width / 2
+          color: card.paper
+          border.width: 1
+          border.color: Qt.rgba(card.ink.r, card.ink.g, card.ink.b, 0.55)
+        }
+        MouseArea {
+          id: colorMouse
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: colorPopup.opened ? colorPopup.close() : colorPopup.open()
+        }
       }
       CardButton {
         glyph: "\uf065"   // resize: narrow ↔ wide
@@ -697,6 +744,58 @@ BarWidget {
       }
     }
     Timer { id: confirmTimer; interval: 3000; onTriggered: card.confirmDelete = false }
+
+    // Color picker, lined up under the card's color button.
+    Popup {
+      id: colorPopup
+      x: Math.round(tools.x + colorBtn.x + colorBtn.width / 2 - width / 2)
+      y: Math.round(tools.y + colorBtn.y + colorBtn.height + Style.space(4))
+      width: colorColumn.implicitWidth + leftPadding + rightPadding
+      height: colorColumn.implicitHeight + topPadding + bottomPadding
+      padding: Style.space(6)
+      focus: true
+      closePolicy: Popup.CloseOnPressOutsideParent | Popup.CloseOnEscape
+      background: BorderSurface {
+        color: Commons.Color.popups.background
+        borderSpec: Border.localOrSurfaceSpec("popups", "border",
+          Commons.Color.popups.border, Commons.Color.popups.border, Style.normalBorderWidth)
+        radius: Style.space(8)
+      }
+      contentItem: Column {
+        id: colorColumn
+        spacing: Style.space(5)
+        Repeater {
+          model: store.palette
+          delegate: Rectangle {
+            id: swatch
+            required property var modelData
+            readonly property bool current: card.colorKey === modelData.key
+            width: Style.space(20)
+            height: width
+            radius: width / 2
+            color: modelData.color
+            border.width: current ? 2 : 1
+            border.color: current
+              ? Commons.Color.popups.text
+              : Qt.rgba(Commons.Color.popups.text.r, Commons.Color.popups.text.g, Commons.Color.popups.text.b, 0.25)
+            MouseArea {
+              anchors.fill: parent
+              cursorShape: Qt.PointingHandCursor
+              onClicked: {
+                store.setColor(card.noteId, swatch.modelData.key)
+                colorPopup.close()
+              }
+            }
+          }
+        }
+      }
+      onOpened: root.colorPopupOwner = card
+      // Clear after the key event that closed the popup, so the panel's Escape
+      // shortcut stays off for that press.
+      onClosed: Qt.callLater(function() {
+        if (root.colorPopupOwner === card) root.colorPopupOwner = null
+      })
+    }
 
 
     // Text (the card grows to fit it, so there is no inner scrolling)
