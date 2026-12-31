@@ -5,7 +5,7 @@
   "version": "2.3.1",
   "author": "RuffBudda",
   "license": "MIT",
-  "description": "Sticky notes in six Post-it Poptimistic colors in a bento-style bar panel: pin, resize, recolor and delete notes; Ctrl+N new note, Esc closes. Saved to ~/.local/share/omarchy-sticky-notes/notes.json.",
+  "description": "Sticky notes on a bento board in a bar panel. Each note has one of six Post-it Poptimistic colors. You can pin, resize and delete a note, and change its color. Ctrl+N adds a note. Esc closes the panel. The notes are in ~/.local/share/omarchy-sticky-notes/notes.json.",
   "kinds": [
     "bar-widget"
   ],
@@ -14,7 +14,7 @@
   },
   "barWidget": {
     "displayName": "Sticky Notes",
-    "description": "A panel of sticky notes in six Post-it Poptimistic colors you can type into, laid out as a bento board.",
+    "description": "A panel of sticky notes on a bento board. You can type in the notes. Each note has one of six colors.",
     "category": "Productivity",
     "allowMultiple": false,
     "defaultSection": "left"

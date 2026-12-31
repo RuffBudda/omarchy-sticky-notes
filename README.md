@@ -9,10 +9,11 @@
 [![Hyprland](https://img.shields.io/badge/Hyprland-supported-58E1FF.svg?logo=hyprland&logoColor=black)](https://hypr.land/)
 [![Last commit](https://img.shields.io/github/last-commit/RuffBudda/omarchy-sticky-notes.svg)](https://github.com/RuffBudda/omarchy-sticky-notes/commits/main)
 
-A sticky notes plugin for the [Omarchy](https://omarchy.org/) shell. A bar icon
-opens a panel of sticky notes laid out as a bento board. Each note comes in one
-of six Post-it Poptimistic colors: Acid Lime (the default), Pink, Aqua Splash,
-Orange, Guava, or Neon Green. Notes live only in the panel, never on the desktop.
+A sticky notes plugin for the [Omarchy](https://omarchy.org/) shell. When you
+click the bar icon, a panel opens. The panel shows your notes on a bento board.
+Each note has one of six Post-it Poptimistic colors: Acid Lime (the default
+color), Pink, Aqua Splash, Orange, Guava or Neon Green. The notes are only in the
+panel. They are not on the desktop.
 
 ![Sticky notes panel open from the Omarchy bar](preview.png)
 
@@ -27,10 +28,15 @@ Orange, Guava, or Neon Green. Notes live only in the panel, never on the desktop
   board outside *View all*) before it gets very tall. The board scrolls only if
   all your notes outgrow the panel.
 - **Type right away**: a new note gets the cursor as soon as it is created.
-- **Hover a note** for four buttons:
+- **Links**: you can write a link in Markdown format, for example
+  `[Omarchy](https://omarchy.org)`. When you do not edit the note, the note
+  shows only the link text. Click the link text to open the web page in your
+  browser. To edit the note, click a different part of the note. Only `http`
+  and `https` links open.
+- **Move the mouse pointer onto a note** to show four buttons:
   - **Pin**: pinned notes stay at the top.
-  - **Color**: the circle shows the note's color; click it to pick Acid Lime,
-    Pink, Aqua Splash, Orange, Guava, or Neon Green from the pop-up palette.
+  - **Color**: the circle shows the color of the note. Click the circle to open
+    the palette. Then click a color to change the color of the note.
   - **Resize**: switches the note between narrow and wide. Height always follows
     the text.
   - **Delete**: the trash icon turns red; click again within 3 seconds to delete.
@@ -38,8 +44,9 @@ Orange, Guava, or Neon Green. Notes live only in the panel, never on the desktop
 - **View all**: the panel shows 6 notes; *View all* widens it to every note.
 - **Keys in the panel**: `Ctrl+N` new note, `Esc` close.
 - **Saved automatically** to `~/.local/share/omarchy-sticky-notes/notes.json`, and kept
-  in sync across monitors. Notes saved by older versions (all yellow) load as
-  Acid Lime. Only your account can read them: the folder is `0700` and
+  in sync across monitors. Notes from versions before 2.3.0 were all yellow.
+  When the plugin loads these notes, it changes their color to Acid Lime and
+  saves them again. Only your account can read them: the folder is `0700` and
   the file `0600`, whatever your umask (files left readable by older versions are
   tightened when the plugin loads). If the folder or `notes.json` belongs to another
   account, or `notes.json` is a symlink, the plugin doesn't read or write notes there
@@ -110,6 +117,24 @@ omarchy plugin remove io.github.ruffbudda.sticky-notes
 
 Removing the plugin keeps your notes. Delete
 `~/.local/share/omarchy-sticky-notes/` to remove them as well.
+
+## Changes
+
+### 2.3.1
+
+- The plugin has a logo: `logo.svg`, and `logo.png` (512 × 512 pixels).
+- When you connect or disconnect a monitor, the shell starts the bar again.
+  Before 2.3.1, this could cause an error in the shell log. Now the plugin
+  makes sure that a note card is still there before it uses the card.
+
+### 2.3.0
+
+- You can change the color of each note. There are six colors. Acid Lime is the
+  default color.
+- Notes from older versions change from yellow to Acid Lime. This change is
+  permanent.
+- You can click a Markdown link in a note to open it in your browser. This
+  occurs only when you do not edit the note.
 
 ## License
 
