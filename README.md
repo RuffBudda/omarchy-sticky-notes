@@ -21,66 +21,95 @@ panel. They are not on the desktop.
 
 ## Features
 
-- **Bar icon** opens and closes the panel. Middle-click it for a quick new note.
-- **Bento board**: notes pack together and size themselves to their text. A note
-  is only as tall as its text, grows as you type and shrinks as you delete, so it
-  never scrolls inside itself. A long note widens (up to four columns, the full
-  board outside *View all*) before it gets very tall. The board scrolls only if
-  all your notes outgrow the panel.
-- **Type right away**: a new note gets the cursor as soon as it is created.
+- **Bar icon**: click the bar icon to open or close the panel. To add a note
+  quickly, click the bar icon with the middle mouse button.
+- **Bento board**: the notes fill the board without gaps. The height of a note
+  is the same as the height of its text:
+  - When you type, the note becomes taller.
+  - When you delete text, the note becomes shorter.
+  - Thus, the text in a note does not scroll.
+
+  If a note has much text, the note becomes wider before it becomes very tall.
+  A note can become four columns wide. In the usual panel, four columns is the
+  full width of the board. The board scrolls only when the notes do not fit in
+  the panel.
+- **Type immediately**: when you add a note, the cursor goes into the new note.
+  You can type at once.
 - **Links**: you can write a link in Markdown format, for example
   `[Omarchy](https://omarchy.org)`. When you do not edit the note, the note
   shows only the link text. Click the link text to open the web page in your
   browser. To edit the note, click a different part of the note. Only `http`
   and `https` links open.
 - **Move the mouse pointer onto a note** to show four buttons:
-  - **Pin**: pinned notes stay at the top.
+  - **Pin**: click the pin to keep the note at the top of the board.
   - **Color**: the circle shows the color of the note. Click the circle to open
     the palette. Then click a color to change the color of the note.
-  - **Resize**: switches the note between narrow and wide. Height always follows
-    the text.
-  - **Delete**: the trash icon turns red; click again within 3 seconds to delete.
-    Empty notes delete on the first click.
-- **View all**: the panel shows 6 notes; *View all* widens it to every note.
-- **Keys in the panel**: `Ctrl+N` new note, `Esc` close.
-- **Saved automatically** to `~/.local/share/omarchy-sticky-notes/notes.json`, and kept
-  in sync across monitors. Notes from versions before 2.3.0 were all yellow.
-  When the plugin loads these notes, it changes their color to Acid Lime and
-  saves them again. Only your account can read them: the folder is `0700` and
-  the file `0600`, whatever your umask (files left readable by older versions are
-  tightened when the plugin loads). If the folder or `notes.json` belongs to another
-  account, or `notes.json` is a symlink, the plugin doesn't read or write notes there
-  and says so in the panel.
-- Panel colors follow your Omarchy theme.
+  - **Resize**: click to change the width of the note between narrow and wide.
+    The height always changes with the text.
+  - **Delete**: click the trash icon. The icon becomes red. To delete the note,
+    click the icon again in 3 seconds. If the note is empty, the first click
+    deletes it.
+- **View all**: the panel shows 6 notes. Click *View all* to make the panel
+  wider and show all the notes.
+- **Keys**: in the panel, push `Ctrl+N` to add a note. Push `Esc` to close the
+  panel.
+- **Automatic save**: the plugin saves your notes automatically in
+  `~/.local/share/omarchy-sticky-notes/notes.json`. All monitors show the same
+  notes.
+  - Notes from versions before 2.3.0 were all yellow. When the plugin loads
+    these notes, it changes their color to Acid Lime and saves them again.
+  - Only your account can read the notes. The folder has the permissions `0700`
+    and the file has the permissions `0600`.
+  - The plugin sets these permissions each time it loads, whatever your umask.
+    Thus, it also corrects the files of older versions.
+  - If the folder or `notes.json` belongs to a different account, the plugin does
+    not read or write the notes. If `notes.json` is a symbolic link, the plugin
+    also does not read or write the notes. In these two conditions, the panel
+    shows the cause.
+- **Theme**: the panel uses the colors of your Omarchy theme.
 
 ## Requirements
 
-- Omarchy with the Quickshell-based shell (`omarchy plugin` commands available).
-- A Nerd Font for the icons (Omarchy's default JetBrainsMono Nerd Font works).
+- Omarchy with the shell that uses Quickshell. The `omarchy plugin` commands
+  must be available.
+- A Nerd Font for the icons. The default Omarchy font, JetBrainsMono Nerd Font,
+  is satisfactory.
 
-**External dependencies: none.** The plugin is a single QML file that uses only
-what the Omarchy shell already provides. It runs no network requests and no
-privileged commands. The only process it starts is a short `sh` command, run each
-time the widget loads (once per bar), that sets its notes folder to `0700` and
-`notes.json` to `0600`. If they are missing it creates them, with an empty note list
-(and any missing parent folders, also owner-only). It first checks that the folder and `notes.json` are yours and that
-`notes.json` is a real file, not a symlink. If not, it leaves them alone and the
-panel shows why. It never changes your notes.
-It never edits your Omarchy, Hyprland or bar configuration.
+**External dependencies: none.** The plugin is one QML file. It uses only the
+parts that the Omarchy shell supplies. It does not send network requests, and
+it does not use privileged commands.
+
+The plugin starts only one process: a short `sh` command. This command runs each
+time the widget loads (one time for each bar). The command does these steps:
+
+1. It makes sure that the notes folder and `notes.json` belong to your account.
+   It also makes sure that `notes.json` is a real file, not a symbolic link. If
+   this is not true, the command stops and does not change the folder or the
+   file. The panel then shows the cause.
+2. If the folder or the file is missing, the command makes it. A new
+   `notes.json` has an empty list of notes. Missing parent folders are also
+   made, and only your account can open them.
+3. The command sets the folder to `0700` and `notes.json` to `0600`.
+
+The command does not change your notes. The plugin does not change your Omarchy,
+Hyprland or bar configuration.
 
 ## Install
+
+To install the plugin, type this command:
 
 ```bash
 omarchy plugin add https://github.com/RuffBudda/omarchy-sticky-notes.git --enable
 ```
 
-The icon goes on the left of the bar. To move it:
+The icon goes on the left side of the bar. To move the icon to the right side,
+type this command:
 
 ```bash
 omarchy bar move io.github.ruffbudda.sticky-notes --section right
 ```
 
-If the icon doesn't appear, restart the shell:
+If the icon does not show, start the shell again:
 
 ```bash
 omarchy restart shell
@@ -88,35 +117,48 @@ omarchy restart shell
 
 ### Optional: keyboard shortcut
 
-Add this to `~/.config/hypr/bindings.lua` to open and close the panel with Super+M
-(check first that Super+M isn't already bound on your system):
+To open and close the panel with Super+M, do these steps:
 
-```lua
-o.bind("SUPER + M", "Sticky notes", "omarchy-shell stickynotes toggle")
-```
+1. Make sure that Super+M has no other function on your system.
+2. Add this line to `~/.config/hypr/bindings.lua`:
 
-Then reload Hyprland with `hyprctl reload`.
+   ```lua
+   o.bind("SUPER + M", "Sticky notes", "omarchy-shell stickynotes toggle")
+   ```
+
+3. Load the Hyprland configuration again:
+
+   ```bash
+   hyprctl reload
+   ```
 
 ## Commands
 
-The plugin listens on the `stickynotes` IPC target:
+The plugin receives commands on the `stickynotes` IPC target:
 
 ```bash
-omarchy-shell stickynotes toggle   # open / close the panel
+omarchy-shell stickynotes toggle   # open or close the panel
 omarchy-shell stickynotes open     # open the panel
-omarchy-shell stickynotes all      # open in "View all" mode
+omarchy-shell stickynotes all      # open the panel in "View all" mode
 omarchy-shell stickynotes add      # add a note and open the panel
 ```
 
 ## Update and uninstall
 
+To update the plugin, type this command:
+
 ```bash
 omarchy plugin update io.github.ruffbudda.sticky-notes
+```
+
+To remove the plugin, type this command:
+
+```bash
 omarchy plugin remove io.github.ruffbudda.sticky-notes
 ```
 
-Removing the plugin keeps your notes. Delete
-`~/.local/share/omarchy-sticky-notes/` to remove them as well.
+When you remove the plugin, your notes stay on your computer. To delete the
+notes, delete the folder `~/.local/share/omarchy-sticky-notes/`.
 
 ## Changes
 
