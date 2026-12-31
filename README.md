@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" alt="Sticky Notes logo" width="128"></p>
+
 # Omarchy Sticky Notes
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-e53935.svg)](LICENSE)
