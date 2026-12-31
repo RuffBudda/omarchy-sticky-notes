@@ -657,10 +657,11 @@ BarWidget {
     Component.onCompleted: {
       body.text = card.text
       root.setFit(noteId, cols, fitRows)
-      Qt.callLater(function() { card.settled = true })
+      // A card can be gone before these run (the bar is rebuilt when monitors change).
+      Qt.callLater(function() { if (card) card.settled = true })
       if (store.lastAddedId === noteId) {
         store.lastAddedId = ""
-        Qt.callLater(function() { body.forceActiveFocus() })
+        Qt.callLater(function() { if (body) body.forceActiveFocus() })
       }
     }
 
