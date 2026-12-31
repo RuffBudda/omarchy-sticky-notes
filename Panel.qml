@@ -610,6 +610,20 @@ BarWidget {
     onColsChanged: root.setFit(noteId, cols, fitRows)
     onFitRowsChanged: root.setFit(noteId, cols, fitRows)
 
+
+    readonly property bool hasLinks: /\[[^\]]+\]\(https?:\/\/[^\s)]+\)/.test(body.text)
+
+    function renderLinks(raw) {
+      var safe = String(raw || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+      return safe
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+        .replace(/\n/g, "<br/>")
+      }
+
     Text { id: probe1; visible: false; width: card.bodyWFor(1); text: body.text; font: body.font; wrapMode: Text.Wrap; textFormat: Text.PlainText }
     Text { id: probe2; visible: false; width: card.bodyWFor(2); text: body.text; font: body.font; wrapMode: Text.Wrap; textFormat: Text.PlainText }
     Text { id: probe3; visible: false; width: card.bodyWFor(3); text: body.text; font: body.font; wrapMode: Text.Wrap; textFormat: Text.PlainText }
@@ -708,6 +722,7 @@ BarWidget {
       height: Math.max(contentHeight, card.height - card.bodyTop - card.footH)
       wrapMode: TextEdit.Wrap
       textFormat: TextEdit.PlainText
+      opacity: card.hasLinks && !body.activeFocus ? 0 : 1
       selectByMouse: true
       color: card.ink
       selectionColor: card.dark ? "#777777" : Qt.darker(card.paper, 1.3)
@@ -723,6 +738,25 @@ BarWidget {
         text: "Write something…"
         color: card.inkSoft
         font: body.font
+      }
+    }
+    Text {
+      id: linkView
+      visible: card.hasLinks && !body.activeFocus
+      x: body.x
+      y: body.y
+      width: body.width
+      height: body.height
+      wrapMode: Text.Wrap
+      textFormat: Text.StyledText
+      text: card.renderLinks(body.text)
+      color: card.ink
+      linkColor: card.ink
+      font: body.font
+      onLinkActivated: function(link) { Qt.openUrlExternally(link) }
+
+      HoverHandler {
+        cursorShape: linkView.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.IBeamCursor
       }
     }
 
