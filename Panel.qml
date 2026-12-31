@@ -1,11 +1,13 @@
-// Sticky notes bar button + panel. Clicking the icon opens a panel holding
-// every note as a colored card you can type into; notes never go on the desktop.
-// Middle click: open with a new note. Shortcut: SUPER+M opens/closes.
+// Sticky notes bar button and panel. Click the icon to open a panel. The panel
+// shows each note as a colored card. You can type in each card. The notes are
+// not on the desktop.
+// Middle click on the icon: open the panel with a new note.
+// Optional shortcut: SUPER+M opens and closes the panel (see the README).
 // IPC: omarchy-shell stickynotes toggle | open | all | add
 //
-// Each bar (one per monitor) has its own copy of this widget. They share
-// notes through ~/.local/share/omarchy-sticky-notes/notes.json and reload when
-// another copy writes it.
+// Each bar (one for each monitor) has its own copy of this widget. All copies
+// use the same file, ~/.local/share/omarchy-sticky-notes/notes.json. When one
+// copy writes the file, the other copies load it again.
 import QtQuick
 import QtQuick.Controls
 import Quickshell
