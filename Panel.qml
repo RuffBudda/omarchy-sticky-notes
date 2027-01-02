@@ -636,7 +636,12 @@ BarWidget {
     onFitRowsChanged: root.setFit(noteId, cols, fitRows)
 
 
-    readonly property bool hasLinks: /\[[^\]]+\]\(https?:\/\/[^\s)]+\)/.test(body.text)
+    // Links are examined only in notes up to linkScanMax characters, and the
+    // patterns have length limits. Thus a very long note cannot stop the shell.
+    // Longer notes show plain text.
+    readonly property int linkScanMax: 20000
+    readonly property bool hasLinks: body.text.length <= linkScanMax
+      && /\[[^\]\n]{1,200}\]\(https?:\/\/[^\s)]{1,2048}\)/.test(body.text)
 
     function renderLinks(raw) {
       var safe = String(raw || "")
@@ -645,7 +650,7 @@ BarWidget {
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
       return safe
-        .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2">$1</a>')
+        .replace(/\[([^\]\n]{1,200})\]\((https?:\/\/[^\s)]{1,2048})\)/g, '<a href="$2">$1</a>')
         .replace(/\n/g, "<br/>")
       }
 
@@ -851,7 +856,7 @@ BarWidget {
       height: body.height
       wrapMode: Text.Wrap
       textFormat: Text.StyledText
-      text: card.renderLinks(body.text)
+      text: visible ? card.renderLinks(body.text) : ""   // build only when shown
       color: card.ink
       linkColor: card.ink
       font: body.font

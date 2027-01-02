@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.ruffbudda.sticky-notes",
   "name": "Sticky Notes",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "author": "RuffBudda",
   "license": "MIT",
   "description": "Sticky notes on a bento board in a bar panel. Each note has one of six Post-it Poptimistic colors. You can pin, resize and delete a note, and change its color. Ctrl+N adds a note. Esc closes the panel. The notes are in ~/.local/share/omarchy-sticky-notes/notes.json.",

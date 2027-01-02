@@ -39,7 +39,8 @@ panel. They are not on the desktop.
   `[Omarchy](https://omarchy.org)`. When you do not edit the note, the note
   shows only the link text. Click the link text to open the web page in your
   browser. To edit the note, click a different part of the note. Only `http`
-  and `https` links open.
+  and `https` links open. The plugin examines links only in notes that have
+  20,000 characters or fewer. A longer note shows plain text.
 - **Move the mouse pointer onto a note** to show four buttons:
   - **Pin**: click the pin to keep the note at the top of the board.
   - **Color**: the circle shows the color of the note. Click the circle to open
@@ -160,7 +161,25 @@ omarchy plugin remove io.github.ruffbudda.sticky-notes
 When you remove the plugin, your notes stay on your computer. To delete the
 notes, delete the folder `~/.local/share/omarchy-sticky-notes/`.
 
+## Tests
+
+To test the link detection, type this command in the repository folder:
+
+```bash
+node tests/links.test.mjs
+```
+
+The test needs Node.js. The plugin does not need Node.js.
+
 ## Changes
+
+### 2.3.2
+
+- A very long note cannot stop the desktop. Before 2.3.2, the link detection
+  examined all the text of a note after each change. Some long text made the
+  shell stop for a long time, also when the panel opened a saved note. Now the
+  plugin examines links only in notes that have 20,000 characters or fewer. It
+  also makes the link version of a note only when the note shows it.
 
 ### 2.3.1
 
